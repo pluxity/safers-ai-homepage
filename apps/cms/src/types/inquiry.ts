@@ -27,7 +27,6 @@ export type Inquiry = {
   privacy_agreed_at: string
   marketing_agreed: boolean
   status: InquiryStatus
-  memo: string | null
   created_at: string
 }
 

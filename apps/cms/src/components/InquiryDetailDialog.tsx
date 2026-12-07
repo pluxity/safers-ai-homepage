@@ -103,14 +103,6 @@ export function InquiryDetailDialog({
                 </p>
               )}
             </Section>
-
-            {inquiry.memo && (
-              <Section title="관리자 메모">
-                <p className="rounded-xl bg-accent px-4 py-3.5 text-sm leading-relaxed whitespace-pre-wrap text-accent-foreground">
-                  {inquiry.memo}
-                </p>
-              </Section>
-            )}
           </div>
 
           <footer className="flex items-center gap-2 border-t bg-muted/50 px-6 py-3.5 text-xs text-muted-foreground">
