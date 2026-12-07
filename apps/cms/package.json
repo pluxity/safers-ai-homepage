@@ -11,6 +11,9 @@
   "dependencies": {
     "@fontsource-variable/jetbrains-mono": "catalog:",
     "@tailwindcss/vite": "catalog:",
+    "@tiptap/pm": "catalog:",
+    "@tiptap/react": "catalog:",
+    "@tiptap/starter-kit": "catalog:",
     "lucide-react": "catalog:",
     "pretendard": "catalog:",
     "react": "catalog:",

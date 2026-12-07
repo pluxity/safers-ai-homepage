@@ -36,7 +36,7 @@ export function InquiriesPage() {
 
   return (
     <div className="p-8">
-      <h1 className="text-xl font-bold tracking-tight">도입 문의</h1>
+      <h1 className="text-xl font-bold tracking-tight">도입 문의 관리</h1>
       <p className="mt-1 text-sm text-muted-foreground">
         홈페이지에서 접수된 도입 문의 목록입니다. 행을 누르면 상세 내용을 볼 수 있습니다.
       </p>

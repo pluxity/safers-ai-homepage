@@ -1,9 +1,12 @@
-import { Inbox, LogOut } from 'lucide-react'
+import { Inbox, LogOut, Newspaper } from 'lucide-react'
 import { Navigate, NavLink, Outlet, useNavigate } from 'react-router'
 import logo from '../assets/logo.svg'
 import { clearToken, getToken } from '../lib/auth.ts'
 
-const MENUS = [{ to: '/inquiries', label: '도입 문의', icon: Inbox }]
+const MENUS = [
+  { to: '/inquiries', label: '도입 문의 관리', icon: Inbox },
+  { to: '/posts', label: '소식 관리', icon: Newspaper },
+]
 
 export function AdminLayout() {
   const navigate = useNavigate()
