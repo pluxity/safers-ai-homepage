@@ -84,6 +84,7 @@ export default function ContactForm({ lang }: { lang: string }) {
           email: data.get("email"),
           phone: data.get("phone"),
           message: message || null,
+          privacy_agreed: agree,
         }),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);

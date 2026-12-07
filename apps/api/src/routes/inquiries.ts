@@ -1,4 +1,5 @@
 import express, { type Request, type Response } from "express";
+import { InquiryDetailParamDto, InquiryListQueryDto, InquiryRequestDto } from "../dto/inquiry.dto";
 import { prisma } from "../lib/prisma";
 import { sendInquiryMail } from "../lib/mailer";
 import { requireAuth } from "../middlewares/requireAuth";
@@ -7,8 +8,7 @@ export const inquiriesRouter = express.Router();
 
 // GET    /api/inquiries     목록 조회
 inquiriesRouter.get("/", requireAuth, async (req: Request, res: Response) => {
-    const status = req.query.status as "NEW" | "DONE" | "SPAM" | undefined;
-    const page = Number(req.query.page) || 1;
+    const { status, page } = InquiryListQueryDto.parse(req.query);
     const size = 12;
 
     const [inquiries, total] = await Promise.all([
@@ -25,13 +25,15 @@ inquiriesRouter.get("/", requireAuth, async (req: Request, res: Response) => {
 
 // GET    /api/inquiries/3   상세 조회
 inquiriesRouter.get("/:id", requireAuth, async (req: Request, res: Response) => {
-    const inquiry = await prisma.inquiry.findUnique({ where: { id: Number(req.params.id) } });
+    const { id } = InquiryDetailParamDto.parse(req.params);
+    const inquiry = await prisma.inquiry.findUnique({ where: { id } });
     res.json(inquiry);
 })
 
 // POST   /api/inquiries     문의 접수
 inquiriesRouter.post("/", async (req: Request, res: Response) => {
-    const inquiry = await prisma.inquiry.create({data: { ...req.body, privacy_agreed_at: new Date() }});
+    const { privacy_agreed, ...data } = InquiryRequestDto.parse(req.body);
+    const inquiry = await prisma.inquiry.create({data: { ...data, privacy_agreed_at: new Date() }});
 
     try{
         await sendInquiryMail(inquiry);
