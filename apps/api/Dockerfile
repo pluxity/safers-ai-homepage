@@ -4,7 +4,6 @@ WORKDIR /app
 RUN corepack enable
 
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml tsconfig.base.json ./
-COPY packages/shared packages/shared
 COPY apps/api apps/api
 
 RUN pnpm install --frozen-lockfile --filter @safers-ai/api...
