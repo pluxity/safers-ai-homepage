@@ -1,0 +1,17 @@
+# 카페24 호스팅(Apache)용 설정. 빌드하면 dist에 그대로 복사된다.
+#
+# 이동은 302로 둔다. 301로 바꾸면 http 접속에서 서버 앞단(nginx)이 이동할 주소를
+# http로 바꿔 버려서 무한 이동이 된다. (2026-12-08 운영 서버에서 확인)
+
+# 없는 주소로 들어오면 404 페이지를 보여 준다
+ErrorDocument 404 /404.html
+
+RewriteEngine On
+
+# 예전 한국어 주소(/ko, /ko/...)는 첫 화면으로 보낸다
+RewriteRule ^ko(/.*)?$ https://%{HTTP_HOST}/? [R=302,L]
+
+# http로 들어오면 https로 보낸다
+# 서버 앞단의 nginx가 원래 접속 방식을 X-Forwarded-Proto로 알려 준다. (%{HTTPS}는 항상 off라서 쓰면 무한 이동이 된다)
+RewriteCond %{HTTP:X-Forwarded-Proto} =http
+RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=302,L]
