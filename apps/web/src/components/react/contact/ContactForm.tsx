@@ -1,5 +1,5 @@
 import { Send, Sparkles } from "lucide-react";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState, type SubmitEvent } from "react";
 
 import { contact, getServices, serviceInquiryValue, type ServiceId } from "../../../data/content";
 import { translate } from "../../../i18n";
@@ -13,9 +13,12 @@ const baseTopic = "PLATFORM";
 const siteValues = ["ONE", "TWO_TO_FIVE", "SIX_OR_MORE", "UNDECIDED"] as const;
 const cctvValues = ["EXISTING", "NEW", "UNDECIDED"] as const;
 
+type SiteValue = (typeof siteValues)[number];
+type CctvValue = (typeof cctvValues)[number];
+
 type Status = { type: "success" | "error"; message: string } | null;
 
-/** 도입 문의 폼: 입력값을 POST /api/inquiries 로 보낸다 */
+/** 도입 문의 폼: 제출하면 입력값을 제목·본문에 채운 mailto 링크로 방문자의 메일 프로그램을 연다 */
 export default function ContactForm({ lang }: { lang: string }) {
   const dict = translate(lang);
   const text = dict.contact.form;
@@ -27,10 +30,9 @@ export default function ContactForm({ lang }: { lang: string }) {
   ];
 
   const [topic, setTopic] = useState<string[]>([baseTopic]);
-  const [sites, setSites] = useState<string>("ONE");
-  const [cctv, setCctv] = useState<string>("UNDECIDED");
+  const [sites, setSites] = useState<SiteValue>("ONE");
+  const [cctv, setCctv] = useState<CctvValue>("UNDECIDED");
   const [agree, setAgree] = useState(false);
-  const [sending, setSending] = useState(false);
   const [fromConfigurator, setFromConfigurator] = useState(false);
   const [status, setStatus] = useState<Status>(null);
 
@@ -53,7 +55,8 @@ export default function ContactForm({ lang }: { lang: string }) {
   const toggle = (value: string) =>
     setTopic((prev) => (prev.includes(value) ? prev.filter((x) => x !== value) : [...prev, value]));
 
-  const onSubmit = async (e: FormEvent<HTMLFormElement>) => {
+  // 제출하면 입력을 검사한 뒤 메일 프로그램을 연다. 필수 칸 검사는 브라우저가 제출 전에 해 준다.
+  const onSubmit = (e: SubmitEvent<HTMLFormElement>) => {
     e.preventDefault();
     setStatus(null);
     if (!agree) {
@@ -65,43 +68,30 @@ export default function ContactForm({ lang }: { lang: string }) {
       return;
     }
 
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    const message = String(data.get("message") ?? "").trim();
+    const data = new FormData(e.currentTarget);
+    const value = (key: string) => String(data.get(key) ?? "").trim();
+    const pickedTopics = topics.filter((x) => topic.includes(x.value)).map((x) => x.label);
 
-    setSending(true);
-    try {
-      const res = await fetch("/api/inquiries", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          locale: lang.toUpperCase(),
-          services: topic,
-          site_count: sites,
-          cctv_env: cctv,
-          name: data.get("name"),
-          company: data.get("company"),
-          email: data.get("email"),
-          phone: data.get("phone"),
-          message: message || null,
-          privacy_agreed: agree,
-        }),
-      });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const subject = `[${text.mailSubject}] ${value("company")} / ${value("name")}`;
+    const body = [
+      `${text.mailTopics}: ${pickedTopics.join(", ")}`,
+      `${text.sitesLegend}: ${dict.siteCounts[sites]}`,
+      `${text.cctvLegend}: ${text.cctv[cctv]}`,
+      "",
+      `${text.name}: ${value("name")}`,
+      `${text.company}: ${value("company")}`,
+      `${text.email}: ${value("email")}`,
+      `${text.phone}: ${value("phone")}`,
+      "",
+      `${text.message}:`,
+      value("message") || "-",
+    ].join("\r\n");
 
-      setStatus({ type: "success", message: text.success });
-      form.reset();
-      setAgree(false);
-      setTopic([baseTopic]);
-      setSites("ONE");
-      setCctv("UNDECIDED");
-      setFromConfigurator(false);
-      window.history.replaceState(null, "", window.location.pathname);
-    } catch {
-      setStatus({ type: "error", message: `${text.failure} ${contact.email}` });
-    } finally {
-      setSending(false);
-    }
+    const link = document.createElement("a");
+    link.href = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    link.click();
+
+    setStatus({ type: "success", message: `${text.mailOpened} ${contact.email}` });
   };
 
   return (
@@ -191,8 +181,8 @@ export default function ContactForm({ lang }: { lang: string }) {
         </p>
       )}
 
-      <button type="submit" disabled={sending} className={buttonClass("primary", "xl", "mt-10 w-full sm:w-auto")}>
-        {sending ? text.sending : text.submit} <Send />
+      <button type="submit" className={buttonClass("primary", "xl", "mt-10 w-full sm:w-auto")}>
+        {text.submit} <Send />
       </button>
     </form>
   );
